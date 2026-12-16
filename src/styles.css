@@ -3096,3 +3096,20 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 @media(prefers-reduced-motion:reduce){
   html:focus-within{scroll-behavior:auto}
 }
+
+
+/* Group chat creation: clear, responsive member selection */
+.group-create-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;min-height:40px;padding:9px 13px}
+.group-builder{gap:12px}
+.group-builder>div:first-child strong{display:block;font-size:14px;color:var(--text,#17251e)}
+.group-builder>div:first-child p{margin:5px 0 0;line-height:1.5}
+.group-builder .group-name-label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--text,#26352d)}
+.group-builder .group-name-label input{font:inherit;font-weight:400;min-height:42px}
+.group-builder .group-selection-summary{display:grid;gap:3px}
+.group-builder .group-selection-summary strong{font-size:12px}
+.group-builder .group-selection-summary span{font-size:11px;color:var(--muted,#718078)}
+.group-builder .group-chips{display:flex;flex-wrap:wrap;gap:7px}
+.group-builder .group-chips button{border:1px solid #cfe1d5;border-radius:999px;padding:7px 10px;background:#eef7f0;color:#24563b;font-size:12px;cursor:pointer}
+.group-builder>button.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px}
+.group-builder>button.primary:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.group-create-trigger{min-height:38px;padding:8px 10px;font-size:12px}.group-builder{margin:0 8px 10px;padding:12px}}
