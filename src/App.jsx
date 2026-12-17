@@ -1107,6 +1107,23 @@ export default function App() {
     if (active === 'settings') loadBlockedUsers();
   }, [session?.user?.id, active]);
 
+  useEffect(()=>{
+    if(!session?.user?.id)return;
+    const invite=new URLSearchParams(window.location.search).get('group_invite');
+    if(!invite)return;
+    let cancelled=false;
+    (async()=>{
+      const {data,error}=await supabase.rpc('grin_join_group_by_invite',{p_invite_code:invite});
+      if(cancelled)return;
+      const url=new URL(window.location.href);url.searchParams.delete('group_invite');window.history.replaceState({},'',url.toString());
+      if(error){setAuthError(error.message);setActive('chats');return;}
+      setAuthError(data==='request_pending'?'Your request to join this group has been sent to its admin.':data==='already_member'?'You are already a member of this group.':'You have joined the group.');
+      setActive('chats');await loadChats();
+    })();
+    return()=>{cancelled=true;};
+  },[session?.user?.id]);
+
+
   useEffect(() => {
     if (!session?.user?.id || active !== 'explore') return;
     let cancelled = false;
