@@ -3293,3 +3293,23 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .reel-details .post-footer{justify-content:space-around}
 @media(min-width:801px){.group-builder{width:min(760px,calc(100% - 32px));margin:14px auto 20px;padding:24px;gap:15px;border-radius:20px;box-shadow:0 12px 35px rgba(16,36,27,.08)}.group-builder>div:first-child strong{font-size:19px}.group-builder>div:first-child p{font-size:14px;line-height:1.5}.group-builder .group-member-results{max-height:280px;overflow:auto}}
 @media(max-width:800px){.grin-reels-page{padding:16px 12px 90px}.reels-feed{grid-template-columns:1fr}.reel-video-wrap video{max-height:72vh}.reels-upload{padding:14px}}
+
+.group-info-trigger{margin-left:auto;display:grid;place-items:center;width:38px;height:38px;border:1px solid #dce9e2;border-radius:11px;background:#fff;color:#16885a;cursor:pointer}
+.group-info-card{width:min(620px,100%)!important;max-height:min(86vh,850px);overflow:auto;padding:clamp(18px,3vw,30px)}
+.group-info-card h2{margin:12px 0 5px;font-size:clamp(20px,3vw,28px)}
+.group-info-card>p{color:#718078;font-size:13px}
+.group-info-actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+.group-info-actions button{display:flex;align-items:center;gap:7px}
+.group-approval-setting{display:flex;align-items:flex-start;gap:10px;padding:14px;background:#f3faf6;border:1px solid #dcebe2;border-radius:12px;font-size:13px;line-height:1.45}
+.group-approval-setting input{margin-top:2px}
+.group-member-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px}
+.group-member-heading h3{margin:0}
+.group-member-heading button{display:flex;align-items:center;gap:6px}
+.group-info-members{display:grid;gap:8px}
+.group-info-members>div{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #edf2ef;border-radius:12px}
+.group-info-members>div>span:last-child{display:grid;gap:3px}
+.group-info-members small{color:#7a8981}
+.group-add-people{display:grid;gap:7px;margin:12px 0;padding:12px;background:#f7fbf9;border-radius:12px}
+.group-add-people input{padding:11px;border:1px solid #dce9e2;border-radius:10px}
+.group-add-people>button:not(.primary){display:flex;justify-content:space-between;gap:10px;padding:9px;border:1px solid #e3eee8;border-radius:9px;background:#fff;text-align:left}
+@media(max-width:600px){.group-info-card{padding:16px}.group-info-actions>*{flex:1;justify-content:center}.group-member-heading{align-items:flex-start}.group-info-trigger{width:34px;height:34px}}
