@@ -3129,3 +3129,141 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .group-member-results>button>b{font-size:11px;color:#286343;white-space:nowrap}
 .group-builder .group-chips:empty{display:none}
 @media(max-width:560px){.group-member-results{max-height:220px}.group-member-search>div{min-height:46px}.group-member-search input{font-size:14px}.group-builder .group-chips button{min-height:36px}}
+
+
+/* GRIN navigation and group creator visibility correction */
+@media (min-width: 801px) {
+  .chat-list {
+    padding-top: 30px;
+    overflow-y: auto;
+    overflow-x: visible;
+    min-height: calc(100vh - 76px);
+  }
+  .group-builder {
+    position: relative;
+    z-index: 12;
+    display: grid;
+    width: auto;
+    max-height: min(62vh, 620px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 18px 8px 18px;
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(23, 55, 38, .09);
+    scroll-margin-top: 96px;
+  }
+  .group-create-trigger {
+    min-height: 44px;
+  }
+  .more-menu-panel {
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 800px) {
+  /* Five comfortable destinations; Status remains available in the More menu. */
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-bottom-nav button:nth-child(4) {
+    display: none;
+  }
+  .mobile-bottom-nav button {
+    min-height: 48px;
+    gap: 3px;
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+  .mobile-bottom-nav button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1002;
+    min-height: 64px;
+    height: auto;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .topbar .brand {
+    flex: 0 0 auto;
+    font-size: 17px;
+  }
+  .topbar .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .topbar .search {
+    min-width: 0;
+    padding: 9px 11px;
+  }
+  .top-actions {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+  .more-menu-toggle {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 0;
+    gap: 0;
+  }
+  .more-menu-toggle svg {
+    width: 19px;
+    height: 19px;
+  }
+  .top-actions .avatar,
+  .top-actions .logout {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+  .more-menu-panel {
+    position: fixed;
+    top: auto;
+    right: 10px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    width: auto;
+    max-width: none;
+    max-height: min(68vh, 560px);
+    overflow-y: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 12px;
+    border-radius: 18px;
+    box-shadow: 0 16px 48px rgba(16, 47, 32, .24);
+  }
+  .more-menu-item {
+    min-height: 48px;
+    padding: 11px 10px;
+    font-size: 13px;
+  }
+  .chat-list {
+    padding-top: 16px;
+  }
+  .group-builder {
+    position: relative;
+    z-index: 2;
+    margin: 12px 4px 14px;
+    padding: 13px;
+    max-height: min(58vh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 5px 18px rgba(23, 55, 38, .07);
+  }
+}
+@media (max-width: 380px) {
+  .topbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .topbar .brand > span:last-child { display: none; }
+  .top-actions .logout { display: none; }
+  .more-menu-panel { grid-template-columns: 1fr 1fr; }
+}
