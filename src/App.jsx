@@ -2107,13 +2107,20 @@ async function loadGroupInfo(){
     setGroupInfoLoading(true);setGroupInviteNotice('');
     const [{data:info,error:infoError},{data:members,error:membersError},{data:requests,error:requestsError}]=await Promise.all([
       supabase.from('grin_conversations').select('id,title,created_by,invite_code,join_approval_required').eq('id',selected.id).maybeSingle(),
-      supabase.from('grin_conversation_members').select('user_id').eq('conversation_id',selected.id)
+      supabase.from('grin_conversation_members').select('user_id').eq('conversation_id',selected.id),
+      supabase.from('grin_group_join_requests').select('id,user_id,status,requested_at').eq('conversation_id',selected.id).eq('status','pending').order('requested_at',{ascending:true})
     ]);
-    if(infoError||membersError){setGroupInviteNotice((infoError||membersError).message);setGroupInfoLoading(false);return;}
+    if(infoError||membersError||requestsError){setGroupInviteNotice((infoError||membersError||requestsError).message);setGroupInfoLoading(false);return;}
     const memberIds=(members||[]).map(x=>x.user_id);
-    const {data:profiles,error:profilesError}=memberIds.length?await supabase.from('grin_profiles').select('id,username,display_name,avatar_url').in('id',memberIds):{data:[],error:null};
+    const requestIds=(requests||[]).map(x=>x.user_id);
+    const [{data:profiles,error:profilesError},{data:requestProfiles}]=await Promise.all([
+      memberIds.length?supabase.from('grin_profiles').select('id,username,display_name,avatar_url').in('id',memberIds):Promise.resolve({data:[],error:null}),
+      requestIds.length?supabase.from('grin_profiles').select('id,username,display_name,avatar_url').in('id',requestIds):Promise.resolve({data:[]})
+    ]);
     if(profilesError){setGroupInviteNotice(profilesError.message);setGroupInfoLoading(false);return;}
-    const requestIds=(requests||[]).map(x=>x.user_id);\n    const {data:requestProfiles}=requestIds.length?await supabase.from('grin_profiles').select('id,username,display_name,avatar_url').in('id',requestIds):{data:[]};\n    setGroupInfo(info);setGroupJoinApproval(!!info?.join_approval_required);setGroupMembers(profiles||[]);setGroupJoinRequests((requests||[]).map(x=>({...x,profile:(requestProfiles||[]).find(p=>p.id===x.user_id)})));setGroupInfoLoading(false);setGroupInfoOpen(true);
+    setGroupInfo(info);setGroupJoinApproval(!!info?.join_approval_required);setGroupMembers(profiles||[]);
+    setGroupJoinRequests((requests||[]).map(x=>({...x,profile:(requestProfiles||[]).find(p=>p.id===x.user_id)})));
+    setGroupInfoLoading(false);setGroupInfoOpen(true);
   }
   async function copyGroupInvite(){
     if(!groupInfo?.invite_code)return;
