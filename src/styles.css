@@ -3274,3 +3274,22 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
   .mobile-bottom-nav button:nth-child(4) { display: flex; }
   .mobile-bottom-nav button:nth-child(6) { display: none; }
 }
+
+
+/* GRIN Reels: a focused, responsive vertical-video destination. */
+.grin-reels-page{max-width:980px;padding-bottom:48px}
+.reels-upload{display:grid;gap:12px;margin:18px 0;padding:18px}
+.reels-upload h2{margin:0}
+.reels-upload textarea{width:100%;min-height:76px;box-sizing:border-box;border:1px solid #dce9e2;border-radius:12px;padding:12px;font:inherit;resize:vertical}
+.reels-file-picker{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:10px 14px;border:1px solid #dce9e2;border-radius:11px;cursor:pointer;font-weight:700}
+.reels-file-picker input{max-width:220px}
+.reels-file-name{margin:0;color:#718078;font-size:12px;overflow-wrap:anywhere}
+.reels-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.reel-card{min-width:0;overflow:hidden;background:var(--card,#fff);border:1px solid var(--border,#dce9e2);border-radius:20px}
+.reel-video-wrap{background:#090d0b;display:grid;place-items:center;min-height:240px;max-height:680px}
+.reel-video-wrap video{display:block;width:100%;max-height:680px;aspect-ratio:9/16;object-fit:contain;background:#090d0b}
+.reel-details{padding:14px}
+.reel-details .post-body{margin:10px 0}
+.reel-details .post-footer{justify-content:space-around}
+@media(min-width:801px){.group-builder{width:min(760px,calc(100% - 32px));margin:14px auto 20px;padding:24px;gap:15px;border-radius:20px;box-shadow:0 12px 35px rgba(16,36,27,.08)}.group-builder>div:first-child strong{font-size:19px}.group-builder>div:first-child p{font-size:14px;line-height:1.5}.group-builder .group-member-results{max-height:280px;overflow:auto}}
+@media(max-width:800px){.grin-reels-page{padding:16px 12px 90px}.reels-feed{grid-template-columns:1fr}.reel-video-wrap video{max-height:72vh}.reels-upload{padding:14px}}
