@@ -3313,3 +3313,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .group-add-people input{padding:11px;border:1px solid #dce9e2;border-radius:10px}
 .group-add-people>button:not(.primary){display:flex;justify-content:space-between;gap:10px;padding:9px;border:1px solid #e3eee8;border-radius:9px;background:#fff;text-align:left}
 @media(max-width:600px){.group-info-card{padding:16px}.group-info-actions>*{flex:1;justify-content:center}.group-member-heading{align-items:flex-start}.group-info-trigger{width:34px;height:34px}}
+
+.group-join-requests{margin:18px 0;padding:14px;background:#fffaf0;border:1px solid #f0e2c7;border-radius:12px}
+.group-join-requests h3{margin:0 0 10px;font-size:15px}
+.group-join-requests>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #f0e8d9}
+.group-join-requests>div>span:first-child{display:grid;gap:3px}
+.group-join-requests small{color:#7b827d}
+.group-join-requests>div>span:last-child{display:flex;gap:6px}
+.group-join-requests button{border:1px solid #dce9e2;border-radius:8px;padding:7px 9px;background:#fff;cursor:pointer}
+@media(max-width:520px){.group-join-requests>div{align-items:flex-start;flex-direction:column}.group-join-requests>div>span:last-child{width:100%}.group-join-requests button{flex:1}}
