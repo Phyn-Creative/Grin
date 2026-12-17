@@ -3267,3 +3267,10 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
   .top-actions .logout { display: none; }
   .more-menu-panel { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Keep Status visible in the five-item mobile navigation. */
+@media (max-width: 800px) {
+  .mobile-bottom-nav button:nth-child(4) { display: flex; }
+  .mobile-bottom-nav button:nth-child(6) { display: none; }
+}
