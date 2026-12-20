@@ -1464,9 +1464,32 @@ export default function App() {
   async function applyJob(job){const message=window.prompt('Tell the poster why you are a good fit:');if(!message?.trim())return;const {error}=await supabase.from('grin_job_applications').insert({job_id:job.id,applicant_id:session.user.id,message:message.trim()});setJobNotice(error?.message||'Application sent.');}
 
   async function loadStories(){
-    const {data,error}=await supabase.from('grin_stories').select('*,grin_profiles!grin_stories_author_profile_fkey(id,username,display_name,avatar_url),original:grin_stories!grin_stories_repost_of_id_fkey(id,author_id,grin_profiles!grin_stories_author_profile_fkey(id,username,display_name,avatar_url))').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
-    if(error){console.error('GRIN statuses failed to load',error);setStoryNotice('Statuses could not load. Please try again.');return;}
-    setStories(data||[]);
+    if(!session?.user?.id)return;
+    setStoryNotice('');
+    try{
+      // Keep the status query independent from PostgREST relationship metadata.
+      const {data:rows,error}=await supabase.from('grin_stories').select('*')
+        .gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
+      if(error)throw error;
+      const statusRows=rows||[];
+      const originalIds=[...new Set(statusRows.map(row=>row.repost_of_id).filter(Boolean))];
+      const originalResult=originalIds.length
+        ? await supabase.from('grin_stories').select('*').in('id',originalIds)
+        : {data:[],error:null};
+      if(originalResult.error)console.warn('GRIN reshared status details could not load',originalResult.error);
+      const originals=originalResult.data||[];
+      const profileIds=[...new Set([...statusRows.map(row=>row.author_id),...originals.map(row=>row.author_id)].filter(Boolean))];
+      const profileResult=profileIds.length
+        ? await supabase.from('grin_profiles').select('id,username,display_name,avatar_url').in('id',profileIds)
+        : {data:[],error:null};
+      if(profileResult.error)console.warn('GRIN status profiles could not load',profileResult.error);
+      const profiles=Object.fromEntries((profileResult.data||[]).map(row=>[row.id,row]));
+      const originalMap=Object.fromEntries(originals.map(row=>[row.id,{...row,grin_profiles:profiles[row.author_id]||null}]));
+      setStories(statusRows.map(row=>({...row,grin_profiles:profiles[row.author_id]||null,original:originalMap[row.repost_of_id]||null})));
+    }catch(error){
+      console.error('GRIN statuses failed to load',error);
+      setStoryNotice('Statuses could not load: '+(error?.message||'Please try again.'));
+    }
   }
   async function reshareStatus(story){
     if(!story?.id||!session?.user?.id||story.author_id===session.user.id)return;
