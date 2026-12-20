@@ -6,6 +6,7 @@ async function handleAI(request,env,url){
   if(request.method!=="POST")return json({error:"Method not allowed."},405);
   const origin=request.headers.get("Origin");if(origin&&origin!==url.origin)return json({error:"Request origin not allowed."},403);
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"GRIN AI is not enabled on this deployment yet."},503);
+  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>50000)return json({error:"That request is too large. Keep each message under 3,000 characters."},413);
   const authorization=request.headers.get("Authorization")||"",apiKey=request.headers.get("apikey")||"";
   if(!authorization.startsWith("Bearer ")||!apiKey)return json({error:"Please sign in to use GRIN AI."},401);
   let body;try{body=await request.json();}catch{return json({error:"Please send a valid message."},400);}
@@ -23,6 +24,6 @@ async function handleAI(request,env,url){
     const reply=result?.response||result?.choices?.[0]?.message?.content||result?.result?.response||"";
     if(typeof reply!=="string"||!reply.trim())throw new Error("Empty model response");
     return json({reply:reply.trim(),remaining:quota.remaining,resetAt:quota.reset_at});
-  }catch{return json({error:"GRIN AI is temporarily unavailable. Your request may have counted toward today's allowance; please try again shortly.",remaining:quota.remaining},503);}
+  }catch(error){const detail=String(error?.message||error||"");if(/quota|neuron|daily limit|billing|rate limit|too many requests/i.test(detail))return json({error:"GRIN AI has reached its shared free daily allowance. It will be available again after Cloudflare's daily reset.",remaining:quota.remaining},429);return json({error:"GRIN AI is temporarily unavailable. Your request may have counted toward today's allowance; please try again shortly.",remaining:quota.remaining},503);}
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(url.pathname==="/api/ai/chat")return handleAI(request,env,url);const lastSegment=url.pathname.split("/").pop()||"";const isPageRequest=request.method==="GET"&&(request.mode==="navigate"||url.pathname==="/"||!lastSegment.includes("."));if(isPageRequest){url.pathname="/index.html";return env.ASSETS.fetch(new Request(url.toString(),{headers:request.headers}));}return env.ASSETS.fetch(request);}};
