@@ -3322,3 +3322,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .group-join-requests>div>span:last-child{display:flex;gap:6px}
 .group-join-requests button{border:1px solid #dce9e2;border-radius:8px;padding:7px 9px;background:#fff;cursor:pointer}
 @media(max-width:520px){.group-join-requests>div{align-items:flex-start;flex-direction:column}.group-join-requests>div>span:last-child{width:100%}.group-join-requests button{flex:1}}
+
+/* GRIN rich text: clickable links, mentions and hashtags */
+.grin-rich-link{color:#35b878!important;text-decoration:underline;text-decoration-color:rgba(53,184,120,.55);overflow-wrap:anywhere}
+.grin-rich-link:hover{color:#65d99c!important}
+.grin-rich-mention,.grin-rich-hashtag{display:inline;padding:0;border:0;background:transparent;color:#35b878;font:inherit;font-weight:650;cursor:pointer}
+.grin-rich-mention:hover,.grin-rich-hashtag:hover{text-decoration:underline;color:#65d99c}
