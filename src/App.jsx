@@ -1243,7 +1243,6 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
-    if (active === 'status') loadStories();
     if (active === 'saved') loadSavedPosts();
     if (active === 'communities' || active === 'games') loadCommunities();
     if (active === 'business') {
@@ -1261,6 +1260,33 @@ export default function App() {
     }
     if (active === 'jobs') loadJobs();
     if (active === 'settings') loadBlockedUsers();
+  }, [session?.user?.id, active]);
+
+  // Statuses need their own live subscription. Keep a lightweight visible-page
+  // fallback so missed realtime events never require users to refresh manually.
+  useEffect(() => {
+    if (!session?.user?.id || active !== 'status') return;
+    let disposed = false;
+    const refresh = () => {
+      if (!disposed && document.visibilityState === 'visible') loadStories();
+    };
+    refresh();
+    const channel = supabase.channel('grin:statuses:' + session.user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'grin_stories' }, refresh)
+      .subscribe(status => {
+        if (status !== 'SUBSCRIBED') console.warn('GRIN status live updates:', status);
+      });
+    const timer = window.setInterval(refresh, 30000);
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', onVisible);
+      supabase.removeChannel(channel);
+    };
   }, [session?.user?.id, active]);
 
   useEffect(()=>{
@@ -1428,7 +1454,7 @@ export default function App() {
   async function applyJob(job){const message=window.prompt('Tell the poster why you are a good fit:');if(!message?.trim())return;const {error}=await supabase.from('grin_job_applications').insert({job_id:job.id,applicant_id:session.user.id,message:message.trim()});setJobNotice(error?.message||'Application sent.');}
 
   async function loadStories(){
-    const {data,error}=await supabase.from('grin_stories').select('*,grin_profiles(id,username,display_name,avatar_url),original:grin_stories!grin_stories_repost_of_id_fkey(id,author_id,grin_profiles(id,username,display_name,avatar_url))').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await supabase.from('grin_stories').select('*,grin_profiles!grin_stories_author_profile_fkey(id,username,display_name,avatar_url),original:grin_stories!grin_stories_repost_of_id_fkey(id,author_id,grin_profiles!grin_stories_author_profile_fkey(id,username,display_name,avatar_url))').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
     if(error){console.error('GRIN statuses failed to load',error);setStoryNotice('Statuses could not load. Please try again.');return;}
     setStories(data||[]);
   }
