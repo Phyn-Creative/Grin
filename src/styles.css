@@ -3344,3 +3344,10 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 
 
 .grin-status-reshare{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(215,239,183,.35);border-radius:999px;padding:7px 11px;background:rgba(215,239,183,.1);color:#d7efb7;font:inherit;font-weight:700;cursor:pointer}.grin-status-reshare:hover{background:rgba(215,239,183,.2)}.grin-status-reshare-credit{display:block;margin-top:3px;color:#d7efb7!important;font-size:10px!important}
+
+/* GRIN chat stickers */
+.chat-sticker-picker{position:absolute;bottom:calc(100% + 10px);left:0;z-index:31;display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:7px;padding:10px;width:248px;max-width:82vw;max-height:230px;overflow-y:auto;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.chat-sticker-picker button{display:grid;place-items:center;min-height:48px;border:0;border-radius:12px;background:rgba(100,150,110,.09);font-size:30px;cursor:pointer;transition:transform .15s,background .15s}
+.chat-sticker-picker button:hover{transform:scale(1.08);background:rgba(100,150,110,.18)}
+.grin-sticker-message{min-width:68px;padding:10px 14px!important;background:transparent!important;box-shadow:none!important}
+.grin-sticker-message>div:first-of-type{font-size:46px;line-height:1.2;letter-spacing:0}
