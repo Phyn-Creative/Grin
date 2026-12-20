@@ -168,12 +168,15 @@ function GrinAIStudio({ session, onShare }) {
   async function authHeaders(){const token=session?.access_token,publishableKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;if(!token||!publishableKey)throw new Error('Your GRIN session needs refreshing. Please sign out and sign back in.');return {'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':publishableKey};}
   function isImageRequest(value){
     const text=String(value||'').toLowerCase().trim();
-    const action=/\b(create|generate|make|draw|render|design|produce|turn|convert|illustrate|paint)\b/;
-    const visual=/\b(image|picture|photo|illustration|artwork|drawing|meme|poster|wallpaper|avatar|graphic)\b/;
-    return (action.test(text)&&visual.test(text)) ||
-      /\b(make|turn|convert)\b.{0,45}\b(it|this|that|option\s*\d+)\b.{0,35}\b(into|as)\b.{0,20}\b(meme|image|picture)\b/.test(text) ||
-      /\b(draw|paint)\s+(me\s+)?(a|an)\b/.test(text) ||
-      /\b(generate|create|make)\s+(me\s+)?(a|an)\s+(meme|image|picture|photo|poster)\b/.test(text);
+    const visual=/\b(image|images|picture|pictures|photo|photos|illustration|artwork|drawing|meme|memes|poster|wallpaper|avatar|graphic)\b/;
+    const action=/\b(create|generate|make|draw|render|design|produce|turn|convert|illustrate|paint|build|craft|give|show|send)\b/;
+    const explicitCreation=action.test(text)&&visual.test(text);
+    const askForVisual=/\b(i\s+)?(want|need|would\s+like|wish)\b.{0,55}\b(me\s+)?(an?\s+)?(image|picture|photo|meme|poster|graphic)\b/.test(text);
+    const helpCreate=/\b(help\s+me|can\s+you|could\s+you|please|let'?s)\b.{0,70}\b(create|generate|make|draw|design|paint)\b.{0,45}\b(image|picture|photo|meme|poster|graphic)\b/.test(text);
+    const visualAsOutput=/\b(give|show|send)\s+me\b.{0,35}\b(a|an|some)?\s*(image|picture|photo|meme|poster|graphic)\b/.test(text);
+    const referenceConversion=/\b(make|turn|convert)\b.{0,45}\b(it|this|that|option\s*\d+)\b.{0,35}\b(into|as)\b.{0,20}\b(meme|image|picture)\b/.test(text);
+    return explicitCreation||askForVisual||helpCreate||visualAsOutput||referenceConversion||
+      /\b(draw|paint)\s+(me\s+)?(a|an)\b/.test(text);
   }
   async function imageFromChat(prompt, history=[]){
     const meme=/\bmeme\b/i.test(prompt);
