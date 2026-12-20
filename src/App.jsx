@@ -109,7 +109,7 @@ function Penalty3D({ animation, result, phase, shotPower = 70 }) {
 
 function GrinRichText({ value, onMention, onHashtag }) {
   const text = String(value || '');
-  const tokens = text.split(/(https?:\/\/[^\s]+|@[a-zA-Z0-9_.]{2,30}|#[a-zA-Z0-9_]{1,50})/g);
+  const tokens = text.split(/(https?:\/\/[^\s]+|@[a-zA-Z0-9_.]{2,30}|#[a-zA-Z0-9_]{1,50}|\+?\d[\d\s().-]{5,}\d)/g);
   return <>{tokens.map((token, index) => {
     if (/^https?:\/\//i.test(token)) {
       const clean = token.replace(/[),.!?;:]+$/, '');
@@ -118,10 +118,14 @@ function GrinRichText({ value, onMention, onHashtag }) {
     }
     if (/^@[a-zA-Z0-9_.]{2,30}$/.test(token)) return <button type="button" className="grin-rich-mention" key={index} onClick={() => onMention?.(token.slice(1))}>{token}</button>;
     if (/^#[a-zA-Z0-9_]{1,50}$/.test(token)) return <button type="button" className="grin-rich-hashtag" key={index} onClick={() => onHashtag?.(token.slice(1))}>{token}</button>;
+    if (/^\+?\d[\d\s().-]{5,}\d$/.test(token) && token.replace(/\D/g, '').length >= 7 && token.replace(/\D/g, '').length <= 15) {
+      const phone = token.trim();
+      const href = phone.replace(/[^\d+]/g, '');
+      return <a className="grin-rich-phone" key={index} href={'tel:' + href}>{phone}</a>;
+    }
     return <span key={index}>{token}</span>;
   })}</>;
 }
-
 function MemeStudio({ onShare }) {
   const [image,setImage]=useState(null),[imageUrl,setImageUrl]=useState(''),[topText,setTopText]=useState(''),[bottomText,setBottomText]=useState(''),[notice,setNotice]=useState('');
   const imageRef=useRef(null);
@@ -163,15 +167,22 @@ function GrinAIStudio({ session, onShare }) {
   useEffect(()=>{let alive=true;supabase.from('grin_ai_usage').select('request_count').eq('user_id',session?.user?.id).eq('usage_date',new Date().toISOString().slice(0,10)).maybeSingle().then(({data})=>{if(alive&&data)setRemaining(Math.max(0,20-Number(data.request_count||0)));});return()=>{alive=false;};},[session?.user?.id]);
   async function authHeaders(){const token=session?.access_token,publishableKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;if(!token||!publishableKey)throw new Error('Your GRIN session needs refreshing. Please sign out and sign back in.');return {'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':publishableKey};}
   function isImageRequest(value){
-    const text=String(value||'').toLowerCase();
-    return /\\b(create|generate|make|draw|render|design|produce|turn|convert)\\b/.test(text)&&/\\b(image|picture|photo|illustration|artwork|drawing|meme|poster|wallpaper|avatar)\\b/.test(text);
+    const text=String(value||'').toLowerCase().trim();
+    const action=/\b(create|generate|make|draw|render|design|produce|turn|convert|illustrate|paint)\b/;
+    const visual=/\b(image|picture|photo|illustration|artwork|drawing|meme|poster|wallpaper|avatar|graphic)\b/;
+    return (action.test(text)&&visual.test(text)) ||
+      /\b(make|turn|convert)\b.{0,45}\b(it|this|that|option\s*\d+)\b.{0,35}\b(into|as)\b.{0,20}\b(meme|image|picture)\b/.test(text) ||
+      /\b(draw|paint)\s+(me\s+)?(a|an)\b/.test(text) ||
+      /\b(generate|create|make)\s+(me\s+)?(a|an)\s+(meme|image|picture|photo|poster)\b/.test(text);
   }
-  async function imageFromChat(prompt){
-    const meme=/\\bmeme\\b/i.test(prompt);
-    const fullPrompt=meme
-      ? 'Create a funny, original meme image based on this user idea: '+prompt+'. Use a clear expressive visual, simple uncluttered background, and no text, letters, watermark, logos or typography. Leave visual breathing room for captions.'
-      : prompt+'. Create a polished, high-quality image that follows the description. Do not add text, lettering, watermarks or logos unless explicitly requested.';
-    const response=await fetch('/api/ai/image',{method:'POST',headers:await authHeaders(),body:JSON.stringify({prompt:fullPrompt})});
+  async function imageFromChat(prompt, history=[]){
+    const meme=/\bmeme\b/i.test(prompt);
+    const context=history.slice(-8).map(item=>(item.role==='assistant'?'Earlier GRIN AI idea: ':'User context: ')+String(item.content||'').slice(0,500)).join('\n');
+    const description=(meme
+      ? 'Create a funny, original meme image based on this idea: '+prompt+'. Use a clear expressive visual, simple uncluttered background, and no text, letters, watermark, logos or typography. Leave visual breathing room for captions.'
+      : prompt+'. Create a polished, high-quality image that follows the description. Do not add text, lettering, watermarks or logos unless explicitly requested.');
+    const fullPrompt=(context?'Conversation context to resolve references such as option numbers:\n'+context+'\nCurrent image request:\n':'')+description;
+    const response=await fetch('/api/ai/image',{method:'POST',headers:await authHeaders(),body:JSON.stringify({prompt:fullPrompt.slice(0,1800)})});
     const data=await response.json().catch(()=>({}));
     if(typeof data.remaining==='number')setRemaining(data.remaining);
     if(!response.ok)throw new Error(data.error||'GRIN could not create that image.');
@@ -190,7 +201,7 @@ function GrinAIStudio({ session, onShare }) {
     const next=[...messages,{role:'user',content:prompt}];setMessages(next);setDraft('');setNotice('');setBusy(true);
     try{
       if(isImageRequest(prompt)){
-        const created=await imageFromChat(prompt);
+        const created=await imageFromChat(prompt,messages);
         setMessages(current=>[...current,{role:'assistant',content:created.meme?'Here’s your GRIN meme! You can download it or prepare it as a post.':'Here’s the image you asked me to create! You can download it or prepare it as a post.',image:created.image,isMeme:created.meme}]);
       }else{
         const response=await fetch('/api/ai/chat',{method:'POST',headers:await authHeaders(),body:JSON.stringify({messages:next.slice(-12).map(({role,content})=>({role,content}))})});
