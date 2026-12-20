@@ -1256,9 +1256,11 @@ export default function App() {
     openPersonProfile(data);
   }
   function openHashtag(tag){
-    setExploreQuery('#'+tag);
+    const query='#'+tag;
+    setExploreQuery(query);
     setActive('explore');
     setShowMoreMenu(false);
+    searchExplore(query);
   }
   function openPersonProfile(person){setProfileFollowed(false);setProfileFollowers(0);setProfileFollowing(0);setProfilePosts([]);setProfileView({type:'person',...person});}
   async function messagePerson(person){if(!person?.id||person.id===session.user.id)return;const {data,error}=await supabase.rpc('grin_create_direct_conversation',{other_user:person.id});if(error||!data){setSearchNotice('Could not open this conversation. Please try again.');return;}const name=person.display_name||person.username||'GRIN User';const chat={id:data,name,preview:'Start a conversation.',initials:name.slice(0,2).toUpperCase(),avatar_url:person.avatar_url||null,peer_id:person.id,peer_username:person.username,kind:'direct'};setChats(current=>current.some(item=>item.id===data)?current:[chat,...current.filter(item=>item.id!=='welcome')]);setSelected(chat);setChatOpen(true);setSearchNotice('');setProfileView(null);setActive('chats');}
