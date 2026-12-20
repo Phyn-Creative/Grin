@@ -3393,3 +3393,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .grin-ai-chat-image{display:flex;flex-direction:column;gap:9px;margin-top:10px;max-width:620px}
 .grin-ai-chat-image>img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:13px;background:#111}
 .grin-ai-chat-image .grin-ai-image-actions{justify-content:flex-start}
+
+/* Click-to-call phone numbers in GRIN rich text */
+.grin-rich-phone{color:#35b878!important;text-decoration:underline;text-decoration-color:rgba(53,184,120,.55);text-underline-offset:2px;white-space:normal;overflow-wrap:anywhere}
+.grin-rich-phone:hover{color:#65d99c!important}
