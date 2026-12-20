@@ -31,5 +31,6 @@ async function handleAI(request,env,url){
     try{await fetch(SUPABASE_URL+"/rest/v1/rpc/grin_refund_ai_quota",{method:"POST",headers:{"Authorization":authorization,"apikey":apiKey,"Content-Type":"application/json"},body:"{}"});}catch(refundError){console.error("GRIN AI quota refund failed:",String(refundError));}
     if(/quota|neuron|daily limit|billing|rate limit|too many requests/i.test(detail))return json({error:"GRIN AI has reached its shared free daily allowance. It will be available again after Cloudflare's daily reset."},429);
     return json({error:"GRIN AI is temporarily unavailable. Your failed request has not used up your daily allowance. Please try again shortly."},503);
+  }
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(url.pathname==="/api/ai/chat")return handleAI(request,env,url);const lastSegment=url.pathname.split("/").pop()||"";const isPageRequest=request.method==="GET"&&(request.mode==="navigate"||url.pathname==="/"||!lastSegment.includes("."));if(isPageRequest){url.pathname="/index.html";return env.ASSETS.fetch(new Request(url.toString(),{headers:request.headers}));}return env.ASSETS.fetch(request);}};
