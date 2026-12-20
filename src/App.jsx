@@ -159,6 +159,7 @@ function GrinAIStudio({ session }) {
   const [messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[remaining,setRemaining]=useState(20);
   const scrollRef=useRef(null);
   useEffect(()=>{scrollRef.current?.scrollIntoView({behavior:'smooth',block:'end'});},[messages,busy]);
+  useEffect(()=>{let alive=true;supabase.from('grin_ai_usage').select('request_count').eq('user_id',session?.user?.id).eq('usage_date',new Date().toISOString().slice(0,10)).maybeSingle().then(({data})=>{if(alive&&data)setRemaining(Math.max(0,20-Number(data.request_count||0)));});return()=>{alive=false;};},[session?.user?.id]);
   async function ask(text=draft){
     const prompt=String(text||'').trim();if(!prompt||busy)return;
     const next=[...messages,{role:'user',content:prompt}];setMessages(next);setDraft('');setNotice('');setBusy(true);
