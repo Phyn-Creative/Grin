@@ -49,7 +49,7 @@ async function handleAIImage(request,env,url){
   const quotaData=await quotaResponse.json(),quota=Array.isArray(quotaData)?quotaData[0]:quotaData;
   if(!quota?.allowed)return json({error:"You've used your 20 GRIN AI requests for today. Your allowance resets at midnight UTC.",remaining:0,resetAt:quota?.reset_at},429);
   try{
-    const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt,steps:4,seed:Math.floor(Math.random()*2147483647)});
+    const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt,steps:4});
     if(typeof result?.image!=="string"||!result.image)throw new Error("FLUX returned no image data. Response keys: "+Object.keys(result||{}).join(","));
     return json({image:"data:image/jpeg;charset=utf-8;base64,"+result.image,remaining:quota.remaining,resetAt:quota.reset_at});
   }catch(error){
