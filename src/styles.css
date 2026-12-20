@@ -3388,3 +3388,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .grin-ai-image-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .grin-ai-image-actions button{min-height:42px}
 @media(max-width:560px){.grin-ai-tools{gap:6px}.grin-ai-tools button{padding:8px 10px;font-size:11px}.grin-ai-meme-captions{grid-template-columns:1fr}.grin-ai-generate{width:100%;justify-content:center}.grin-ai-image-actions{display:grid;grid-template-columns:1fr 1fr}}
+
+
+.grin-ai-chat-image{display:flex;flex-direction:column;gap:9px;margin-top:10px;max-width:620px}
+.grin-ai-chat-image>img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:13px;background:#111}
+.grin-ai-chat-image .grin-ai-image-actions{justify-content:flex-start}
