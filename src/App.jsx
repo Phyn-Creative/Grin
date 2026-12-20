@@ -1876,6 +1876,25 @@ export default function App() {
     };
   }, [session?.user?.id, toastEnabled, mutedChatIds]);
 
+  // Reconcile missed notification events when a realtime connection drops.
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    let disposed = false;
+    const sync = () => {
+      if (!disposed && document.visibilityState === 'visible') loadNotifications();
+    };
+    const timer = window.setInterval(sync, 45000);
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    window.addEventListener('online', sync);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      window.removeEventListener('online', sync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [session?.user?.id]);
+
   async function markNotificationsRead() { await supabase.from('grin_notifications').update({read_at:new Date().toISOString()}).eq('user_id',session.user.id).is('read_at',null); setNotifications(x=>x.map(n=>({...n,read_at:n.read_at||new Date().toISOString()}))); }
 
   async function openNotification(notification) {
@@ -1983,6 +2002,35 @@ export default function App() {
       }).subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [session?.user?.id]);
+
+  // Lightweight feed reconciliation: recover recent posts if realtime misses an event.
+  useEffect(() => {
+    if (!session?.user?.id || active !== 'discover') return;
+    let disposed = false;
+    const sync = async () => {
+      if (disposed || document.visibilityState !== 'visible') return;
+      const { data, error } = await supabase.from('grin_posts')
+        .select('id,author_id,body,media_url,media_type,repost_of_id,created_at,grin_profiles(username,display_name,avatar_url)')
+        .order('created_at', { ascending: false }).limit(15);
+      if (disposed || error || !data?.length) return;
+      setPosts(current => {
+        const byId = new Map(current.map(post => [post.id, post]));
+        data.forEach(post => byId.set(post.id, { ...byId.get(post.id), ...post }));
+        return Array.from(byId.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 50);
+      });
+    };
+    sync();
+    const timer = window.setInterval(sync, 45000);
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    window.addEventListener('online', sync);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      window.removeEventListener('online', sync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [session?.user?.id, active]);
 
   async function savePostEdit(post) {
     const body=editingPostBody.trim();
