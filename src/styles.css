@@ -3341,3 +3341,6 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .meme-top-text{top:4%}.meme-bottom-text{bottom:4%}
 .meme-controls{display:grid;gap:14px}.meme-controls label{display:grid;gap:7px;font-weight:650}.meme-controls textarea{width:100%;min-height:90px;padding:12px;border:1px solid var(--border-color,rgba(80,120,90,.25));border-radius:12px;background:var(--surface,transparent);color:inherit;font:inherit;resize:vertical}
 @media(max-width:720px){.meme-editor-grid{grid-template-columns:1fr}.meme-preview{min-height:220px}}
+
+
+.grin-status-reshare{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(215,239,183,.35);border-radius:999px;padding:7px 11px;background:rgba(215,239,183,.1);color:#d7efb7;font:inherit;font-weight:700;cursor:pointer}.grin-status-reshare:hover{background:rgba(215,239,183,.2)}.grin-status-reshare-credit{display:block;margin-top:3px;color:#d7efb7!important;font-size:10px!important}
