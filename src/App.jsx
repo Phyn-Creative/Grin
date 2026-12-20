@@ -114,11 +114,11 @@ function GrinRichText({ value, onMention, onHashtag }) {
     if (/^https?:\/\//i.test(token)) {
       const clean = token.replace(/[),.!?;:]+$/, '');
       const trailing = token.slice(clean.length);
-      return <React.Fragment key={index}><a className="grin-rich-link" href={clean} target="_blank" rel="noopener noreferrer">{clean}</a>{trailing}</React.Fragment>;
+      return <span key={index}><a className="grin-rich-link" href={clean} target="_blank" rel="noopener noreferrer">{clean}</a>{trailing}</span>;
     }
     if (/^@[a-zA-Z0-9_.]{2,30}$/.test(token)) return <button type="button" className="grin-rich-mention" key={index} onClick={() => onMention?.(token.slice(1))}>{token}</button>;
     if (/^#[a-zA-Z0-9_]{1,50}$/.test(token)) return <button type="button" className="grin-rich-hashtag" key={index} onClick={() => onHashtag?.(token.slice(1))}>{token}</button>;
-    return <React.Fragment key={index}>{token}</React.Fragment>;
+    return <span key={index}>{token}</span>;
   })}</>;
 }
 
