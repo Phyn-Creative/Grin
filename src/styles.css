@@ -3369,3 +3369,22 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .grin-ai-fab-icon i{position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#e6c66f;color:#31563b;border:2px solid #16764d}
 .grin-ai-fab-label{font-size:12px;font-weight:800;letter-spacing:.01em}
 @media(max-width:760px){.grin-ai-fab{right:8px;top:auto;bottom:24%;transform:none;padding:7px;border-radius:50%;width:54px;height:54px;justify-content:center}.grin-ai-fab:hover{transform:scale(1.045)}.grin-ai-fab-label{display:none}.grin-ai-fab-icon{width:38px;height:38px}}
+
+
+/* GRIN AI creation studio */
+.grin-ai-tools{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-color,rgba(80,120,90,.2));padding-bottom:12px}
+.grin-ai-tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border-color,rgba(80,120,90,.24));border-radius:999px;padding:9px 13px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.grin-ai-tools button.active{background:rgba(53,184,120,.16);border-color:#39a96f;color:var(--text,#286b49)}
+.grin-ai-create{display:flex;flex-direction:column;gap:13px}
+.grin-ai-create>label,.grin-ai-meme-captions label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:750}
+.grin-ai-create textarea,.grin-ai-meme-captions input{width:100%;min-width:0;border:1px solid var(--border-color,rgba(80,120,90,.25));border-radius:13px;padding:12px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;line-height:1.5;resize:vertical}
+.grin-ai-meme-captions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grin-ai-generate{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
+.grin-ai-generated{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.grin-ai-generated-preview{position:relative;overflow:hidden;border-radius:16px;background:#111;max-width:760px;align-self:center;width:100%}
+.grin-ai-generated-preview img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain}
+.grin-ai-meme-top,.grin-ai-meme-bottom{position:absolute;left:4%;right:4%;z-index:1;text-align:center;color:#fff;font-family:Impact,'Arial Black',sans-serif;font-size:clamp(20px,4.5vw,48px);font-weight:950;line-height:1.08;letter-spacing:.01em;text-transform:uppercase;-webkit-text-stroke:1.5px #111;text-shadow:2px 3px 0 #111, -1px -1px 0 #111}
+.grin-ai-meme-top{top:4%}.grin-ai-meme-bottom{bottom:4%}
+.grin-ai-image-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.grin-ai-image-actions button{min-height:42px}
+@media(max-width:560px){.grin-ai-tools{gap:6px}.grin-ai-tools button{padding:8px 10px;font-size:11px}.grin-ai-meme-captions{grid-template-columns:1fr}.grin-ai-generate{width:100%;justify-content:center}.grin-ai-image-actions{display:grid;grid-template-columns:1fr 1fr}}
