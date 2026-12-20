@@ -142,9 +142,9 @@ function MemeStudio({ onShare }) {
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
     const font=Math.max(24,Math.round(canvas.width*.065));
     ctx.font='900 '+font+'px Impact, Arial Black, sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,font*.11);ctx.fillStyle='#fff';ctx.strokeStyle='#111';
-    const draw=(value,y)=>{const words=value.trim().toUpperCase().split(/\\s+/);let lines=[],line='';for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>canvas.width*.9&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);lines.slice(0,3).forEach((t,i)=>{const yy=y+i*font*1.08;ctx.strokeText(t,canvas.width/2,yy);ctx.fillText(t,canvas.width/2,yy);});};
+    const draw=(value,y)=>{const words=value.trim().toUpperCase().split(/\s+/);let lines=[],line='';for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>canvas.width*.9&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);lines.slice(0,3).forEach((t,i)=>{const yy=y+i*font*1.08;ctx.strokeText(t,canvas.width/2,yy);ctx.fillText(t,canvas.width/2,yy);});};
     if(topText.trim())draw(topText,Math.max(font*1.2,font*.2));
-    if(bottomText.trim()){const lines=bottomText.trim().split(/\\s+/);draw(bottomText,canvas.height-font*.35-Math.min(2,lines.length-1)*font*1.08);}
+    if(bottomText.trim()){const lines=bottomText.trim().split(/\s+/);draw(bottomText,canvas.height-font*.35-Math.min(2,lines.length-1)*font*1.08);}
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw new Error('Could not generate the meme image.');
     return new File([blob],'grin-meme-'+Date.now()+'.png',{type:'image/png'});
