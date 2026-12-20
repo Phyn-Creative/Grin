@@ -2665,7 +2665,7 @@ async function loadGroupInfo(){
 
   async function updateMentionSuggestions(value,caretPosition=String(value||'').length){
     const prefix=String(value||'').slice(0,Math.max(0,caretPosition));
-    const match=prefix.match(/(?:^|[\\s([{\"'“‘.,!?;:])@([a-zA-Z0-9_.]{0,30})$/);
+    const match=prefix.match(/(?:^|[\s([{"'“‘.,!?;:])@([a-zA-Z0-9_.]{0,30})$/);
     const requestId=++mentionSearchId.current;
     if(!match){setMentionSuggestions([]);setMentionLoading(false);setMentionRange(null);return;}
     const tokenStart=prefix.length-match[0].length+match[0].lastIndexOf('@');
