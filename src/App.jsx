@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MessageCircle, Users, Compass, Bell, UserRound, Search, Plus, Send, Smile, LogOut, House, Palette, ShoppingBag, BriefcaseBusiness, Store, MoreHorizontal, Pencil, Trash2, X, Archive, BellOff, Volume2, ChevronLeft, ChevronRight, Eye, Settings as SettingsIcon, Sun, Moon, Mic, Camera, Square, ShieldAlert, Ban, Pin, Gamepad2, Trophy, Video, Info, Link2, UserPlus, Bot, Sparkles } from 'lucide-react';
 import { supabase } from './lib/supabase';
-import * as THREE from 'three';
 import ExpansionGames from './ExpansionGames';
 
 const fallbackChats = [{ id: 'welcome', name: 'Welcome to GRIN', preview: 'This is where your conversations come alive.', initials: 'G' }];
@@ -30,9 +29,14 @@ function Penalty3D({ animation, result, phase, shotPower = 70 }) {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let renderer, raf = 0, disposed = false;
+    let disposed = false;
+    let cleanupScene = () => {};
+    (async () => {
+      const THREE = await import('three');
+      if (disposed) return;
+      const host = hostRef.current;
+      if (!host) return;
+      let renderer, raf = 0;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#111b27');
     scene.fog = new THREE.Fog('#111b27', 22, 48);
@@ -88,7 +92,13 @@ function Penalty3D({ animation, result, phase, shotPower = 70 }) {
     const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
     const obs=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;obs?.observe(host);resize();
     const draw=()=>{if(disposed)return;renderer.render(scene,camera);raf=requestAnimationFrame(draw);};draw();
-    return ()=>{disposed=true;cancelAnimationFrame(raf);obs?.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);sceneRef.current=null;};
+      cleanupScene = () => {cancelAnimationFrame(raf);obs?.disconnect();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);sceneRef.current=null;};
+    })().catch(error => {
+      console.error('GRIN 3D game could not load:', error);
+      const host = hostRef.current;
+      if (host && !disposed) host.innerHTML = '<div class="penalty-3d-fallback">3D graphics could not load. Please try again.</div>';
+    });
+    return () => {disposed = true;cleanupScene();};
   }, []);
   useEffect(()=>{
     const o=sceneRef.current;if(!o)return;
